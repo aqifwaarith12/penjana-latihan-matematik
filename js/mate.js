@@ -116,7 +116,7 @@
       case '-': s = '<mrow>' + ml(e.a, 1) + '<mo>−</mo>' + ml(e.b, 2) + '</mrow>'; break;
       case '*':
         var kiri = e.b; while (kiri.t === '*') kiri = kiri.a;
-        var kali = mulaNombor(e.b) || (kiri !== e.b && kiri.t === '/' && e.a.t !== 'v') || (e.b.t === 'neg' && (mulaNombor(e.b.a) || e.b.a.t === '/') && /^(n|c|neg|\/|\^)$/.test(e.a.t)) || (e.b.t === '/' && e.a.t !== 'v') || (e.a.t === '^' && e.b.t === '^') ? '<mo>×</mo>' : '<mo>&#x2062;</mo>';
+        var kali = mulaNombor(e.b) || (kiri !== e.b && kiri.t === '/' && e.a.t !== 'v') || (e.b.t === 'neg' && (mulaNombor(e.b.a) || e.b.a.t === '/') && /^(n|c|neg|\/|\^|\*)$/.test(e.a.t)) || (e.b.t === '/' && e.a.t !== 'v') || (e.a.t === '^' && e.b.t === '^') ? '<mo>×</mo>' : '<mo>&#x2062;</mo>';
         s = '<mrow>' + ml(e.a, 2) + kali + ml(e.b, 2) + '</mrow>'; break;
       case '/': s = '<mfrac displaystyle="true"><mrow>' + ml(e.a, 0) + '</mrow><mrow>' + ml(e.b, 0) + '</mrow></mfrac>'; break;
       case '^': s = '<msup>' + (/^(\/|sqrt|cbrt)$/.test(e.a.t) ? bungkus(ml(e.a, 0)).replace(/stretchy="false"/g, 'stretchy="true"') : ml(e.a, 5)) + ml(e.b, 0).replace(/displaystyle="true"/g, 'displaystyle="false"') + '</msup>'; break;
