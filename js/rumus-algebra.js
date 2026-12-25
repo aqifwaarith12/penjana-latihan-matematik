@@ -198,6 +198,6 @@
     return soalan;
   }
 
-  var X = { id: 'rumus-algebra', tajuk: 'Rumus Algebra', tingkatan: 'Tingkatan 2', kemahiran: KEMAHIRAN, jana: jana, satu: satu, cap: cap, T: T };
+  var X = { id: 'rumus-algebra', tajuk: 'Rumus Algebra', tingkatan: 'Tingkatan 2', bab: 3, kemahiran: KEMAHIRAN, jana: jana, satu: satu, cap: cap, T: T };
   if (typeof module !== 'undefined') module.exports = X; else (akar.Topik = akar.Topik || []).push(X);
 })(this);

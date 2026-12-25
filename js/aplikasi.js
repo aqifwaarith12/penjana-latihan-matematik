@@ -1,8 +1,10 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
+  Topik.sort(function (a, b) { return a.tingkatan === b.tingkatan ? a.bab - b.bab : a.tingkatan < b.tingkatan ? -1 : 1; });
   var topik = Topik[0], paparan = 'soalan';
-  var T = { kod: '', kemahiran: topik.kemahiran.map(function (k) { return k.kod; }), bilangan: 20, tajuk: 'Latihan ' + topik.tajuk, ruang: true };
+  function semuaKod() { return topik.kemahiran.map(function (k) { return k.kod; }); }
+  var T = { kod: '', kemahiran: semuaKod(), bilangan: 20, tajuk: '', ruang: true };
 
   function kodBaharu() {
     var a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = '';
@@ -15,13 +17,28 @@
   /* Tetapan disimpan dalam alamat, jadi pautan boleh dikongsi tanpa pangkalan data */
   function bacaAlamat() {
     var p = new URLSearchParams(location.hash.slice(1));
+    /* pautan lama tiada t dan hanya merujuk Rumus Algebra */
+    var id = p.get('t') || (p.get('kod') ? 'rumus-algebra' : ''), jumpa = Topik.filter(function (x) { return x.id === id; })[0];
+    if (jumpa && jumpa !== topik) tukarTopik(jumpa);
     if (p.get('kod')) T.kod = kemas(p.get('kod'));
     if (p.get('k')) { var k = topik.kemahiran.map(function (x) { return x.kod; }).filter(function (x) { return p.get('k').indexOf(x) >= 0; }); if (k.length) T.kemahiran = k; }
     var n = parseInt(p.get('n'), 10);
     if (n) T.bilangan = Math.min(50, Math.max(5, n));
   }
   function tulisAlamat() {
-    try { history.replaceState(null, '', '#kod=' + T.kod + '&k=' + T.kemahiran.join('') + '&n=' + T.bilangan); } catch (e) { /* sesetengah pelayar menyekat ini untuk fail tempatan */ }
+    try { history.replaceState(null, '', '#t=' + topik.id + '&kod=' + T.kod + '&k=' + T.kemahiran.join('') + '&n=' + T.bilangan); } catch (e) { /* sesetengah pelayar menyekat ini untuk fail tempatan */ }
+  }
+
+  function tukarTopik(x) {
+    var asal = !T.tajuk || T.tajuk === 'Latihan ' + topik.tajuk;
+    topik = x; T.kemahiran = semuaKod(); if (asal) T.tajuk = 'Latihan ' + x.tajuk;
+    senaraiKemahiran();
+  }
+  function senaraiKemahiran() {
+    $('topik').value = topik.id;
+    $('kemahiran').innerHTML = topik.kemahiran.map(function (k) {
+      return '<label class="kem"><input type="checkbox" name="kem" value="' + k.kod + '"><span>' + k.kod + '. ' + k.nama + '</span><small>' + (k.contoh[0] === '~' ? Mate.teksMate(k.contoh.slice(1)) : Mate.papar(k.contoh)) + '</small></label>';
+    }).join('');
   }
 
   function kumpul(soalan) {
@@ -35,13 +52,14 @@
 
   function kertasSoalan(soalan) {
     var no = 0, jum = soalan.reduce(function (a, q) { return a + q.markah; }, 0);
-    return '<section>' + kepala(T.tajuk || topik.tajuk, topik.tajuk + ', ' + topik.tingkatan, true, jum) +
+    return '<section>' + kepala(T.tajuk || topik.tajuk, topik.tingkatan + ', Bab ' + topik.bab + ': ' + topik.tajuk, true, jum) +
       kumpul(soalan).map(function (g) {
         return '<div class="bahagian"><h3>' + g.k.kod + '. ' + g.k.nama + '</h3><div class="grid">' + g.s.map(function (q) {
           no++;
-          var ruang = T.ruang ? '<div class="kosong" style="height:' + (q.kod === 'G' ? 140 : 14 + 32 * Math.min(q.langkah.length, 4)) + 'px"></div>' : '';
-          return '<div class="soalan' + (q.sembunyi ? ' lebar' : '') + '"><b>' + no + '</b><div><p>' + Mate.teksMate(q.soalan) + '</p>' +
-            (q.sembunyi ? '<ol>' + q.bahagian.map(function (b, i) { return '<li><span>(' + 'abc'[i] + ')</span><span>' + Mate.teksMate(b) + '</span></li>'; }).join('') + '</ol>' : '<p class="rumus">' + Mate.papar(q.rumus) + '</p>') +
+          var lukis = q.langkah.some(function (l) { return l.g; });
+          var ruang = T.ruang ? '<div class="kosong" style="height:' + (q.sembunyi || lukis ? 150 : 14 + 32 * Math.min(q.langkah.length, 4)) + 'px"></div>' : '';
+          return '<div class="soalan' + (q.sembunyi || /<table/.test(q.soalan) ? ' lebar' : '') + '"><b>' + no + '</b><div><div>' + Mate.teksMate(q.soalan) + '</div>' +
+            (q.sembunyi ? '<ol>' + q.bahagian.map(function (b, i) { return '<li><span>(' + 'abc'[i] + ')</span><span>' + Mate.teksMate(b) + '</span></li>'; }).join('') + '</ol>' : (q.rumus ? '<p class="rumus">' + Mate.papar(q.rumus) + '</p>' : '') + (q.rajah || '')) +
             '<p class="m">[' + q.markah + ' markah]</p></div>' + ruang + '</div>';
         }).join('') + '</div></div>';
       }).join('') + kaki() + '</section>';
@@ -52,9 +70,9 @@
       kumpul(soalan).map(function (g) {
         return '<div class="bahagian"><h3>' + g.k.kod + '. ' + g.k.nama + '</h3><div class="grid">' + g.s.map(function (q) {
           no++;
-          return '<div class="soalan"><b>' + no + '</b><div>' + (q.sembunyi ? '' : '<p class="rumus">' + Mate.papar(q.rumus) + '</p>') + '<div class="langkah">' +
+          return '<div class="soalan"><b>' + no + '</b><div>' + (q.sembunyi || !q.rumus ? '' : '<p class="rumus">' + Mate.papar(q.rumus) + '</p>') + '<div class="langkah">' +
             q.langkah.map(function (l, i) {
-              return '<div' + (i === q.langkah.length - 1 ? ' class="akhir"' : '') + '>' + (l.b ? '(' + l.b + ') ' : '') + (l.h || Mate.papar(l.m)) + '</div><div class="sebab">' + Mate.teksMate(l.s) + '</div>';
+              return '<div' + (i === q.langkah.length - 1 ? ' class="akhir"' : '') + '>' + (l.b ? '(' + l.b + ') ' : '') + (l.h || l.g || (l.t !== undefined ? Mate.teksMate(l.t) : Mate.papar(l.m))) + '</div><div class="sebab">' + Mate.teksMate(l.s) + '</div>';
             }).join('') + '</div></div></div>';
         }).join('') + '</div></div>';
       }).join('') + kaki() + '</section>';
@@ -83,10 +101,12 @@
     lukis();
   }
 
-  $('topik').textContent = topik.tajuk + ', ' + topik.tingkatan;
-  $('kemahiran').innerHTML = topik.kemahiran.map(function (k) {
-    return '<label class="kem"><input type="checkbox" name="kem" value="' + k.kod + '"><span>' + k.kod + '. ' + k.nama + '</span><small>' + Mate.papar(k.contoh) + '</small></label>';
+  $('topik').innerHTML = ['Tingkatan 1', 'Tingkatan 2', 'Tingkatan 3'].map(function (t) {
+    return '<optgroup label="' + t + '">' + Topik.filter(function (x) { return x.tingkatan === t; }).map(function (x) { return '<option value="' + x.id + '">' + x.bab + '. ' + x.tajuk + '</option>'; }).join('') + '</optgroup>';
   }).join('');
+  T.tajuk = 'Latihan ' + topik.tajuk;
+  senaraiKemahiran();
+  $('topik').onchange = function () { var id = this.value; tukarTopik(Topik.filter(function (x) { return x.id === id; })[0]); T.kod = kodBaharu(); kemasKini(); };
 
   $('kemahiran').addEventListener('change', function () {
     T.kemahiran = Array.prototype.filter.call(document.querySelectorAll('[name=kem]'), function (c) { return c.checked; }).map(function (c) { return c.value; });

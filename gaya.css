@@ -25,6 +25,7 @@ legend, .medan > label { font-weight: 650; padding: 0; margin-bottom: 6px; displ
 .kem small { grid-column: 2; color: var(--malap); font-size: .875rem; }
 input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--navy); margin: 0; }
 input[type=range] { width: 100%; accent-color: var(--navy); }
+select { font: inherit; color: inherit; width: 100%; padding: 9px 11px; border: 1px solid #8494a8; border-radius: 4px; background: #fff; min-height: 42px; }
 input[type=text] { width: 100%; padding: 9px 11px; border: 1px solid #8494a8; border-radius: 4px; background: #fff; }
 .medan { margin-bottom: 20px; }
 .gelongsor { display: flex; gap: 14px; align-items: center; }
@@ -110,3 +111,25 @@ dialog p { font-size: .9rem; color: var(--malap); margin: 12px 0 4px; }
   .isian { flex-wrap: nowrap; } .isian span:first-child { flex: 2.4; }
   .langkah { grid-template-columns: auto 1fr; gap: 5px 18px; }
 }
+
+/* Rajah dan jadual dalam soalan */
+.rajah { display: block; max-width: 100%; height: auto; margin: 8px auto 4px; overflow: visible; }
+.rajah * { vector-effect: non-scaling-stroke; }
+.rajah line, .rajah path, .rajah circle, .rajah ellipse, .rajah polygon, .rajah polyline { stroke: #000; stroke-width: 1.4; fill: none; }
+.rajah .g { stroke: #c4c8cd; stroke-width: .8; }
+.rajah .p { stroke-width: 1.4; }
+.rajah .u { stroke-dasharray: 5 4; stroke-width: 1.1; }
+.rajah .t { fill: #000; }
+.rajah .b { fill: #c9ced6; stroke: #000; stroke-width: 1.2; }
+.rajah .l { fill: #e3e6ea; }
+.rajah .f { fill: #fff; }
+.rajah text { font: 15px "Stix Teks", "Times New Roman", serif; text-anchor: middle; fill: #000; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.rajah .i { font-style: italic; }
+.rajah .k { font-size: 12px; }
+.rajah .h { text-anchor: end; }
+.jadual { border-collapse: collapse; margin: 8px 0; font-size: .92em; }
+.jadual th, .jadual td { border: 1px solid #000; padding: 3px 9px; text-align: center; font-weight: 400; }
+.jadual th { text-align: left; }
+.jadual.daun td { text-align: left; letter-spacing: .15em; }
+.rajah polygon.f2 { stroke-dasharray: none; stroke-width: 2.2; }
+.vektor { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; padding: 1px 7px; border-left: 1.5px solid; border-right: 1.5px solid; border-radius: 9px; }
