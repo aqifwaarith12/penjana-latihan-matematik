@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penjana Latihan Matematik</title>
+<meta name="description" content="Jana set latihan Rumus Algebra Tingkatan 2 bersama skema jawapan, sedia untuk dicetak.">
+<meta name="theme-color" content="#1f3c88">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<div class="susun">
+  <form class="panel" id="panel" aria-label="Tetapan latihan">
+    <header>
+      <h1>Penjana Latihan Matematik</h1>
+      <p id="topik"></p>
+    </header>
+
+    <fieldset>
+      <legend>Kemahiran</legend>
+      <div id="kemahiran"></div>
+      <button type="button" class="pautan" id="semua">Pilih semua</button>
+    </fieldset>
+
+    <div class="medan">
+      <label for="bilangan">Bilangan soalan</label>
+      <div class="gelongsor"><input type="range" id="bilangan" min="5" max="50" step="1"><output id="paparBil" for="bilangan"></output></div>
+    </div>
+
+    <div class="medan">
+      <label for="tajuk">Tajuk pada kertas</label>
+      <input type="text" id="tajuk" maxlength="70" autocomplete="off">
+    </div>
+
+    <label class="tanda"><input type="checkbox" id="ruang"> Sediakan ruang jalan kerja</label>
+
+    <div class="medan">
+      <label for="kod">Kod set</label>
+      <div class="kod"><input type="text" id="kod" maxlength="12" autocomplete="off" spellcheck="false" aria-describedby="bantuKod"><button type="button" id="salin">Salin pautan</button></div>
+      <p class="bantu" id="bantuKod">Kod dan tetapan yang sama menghasilkan soalan yang sama.</p>
+    </div>
+
+    <p class="ralat" id="ralat" role="alert"></p>
+  </form>
+
+  <main>
+    <div class="alat">
+      <div class="tukar" role="group" aria-label="Paparan kertas">
+        <button type="button" id="lihatSoalan" aria-pressed="true">Soalan</button>
+        <button type="button" id="lihatSkema" aria-pressed="false">Skema jawapan</button>
+      </div>
+      <div class="tindakan">
+        <button type="button" id="baharu">Jana soalan baharu</button>
+        <button type="button" class="utama" id="cetak">Cetak atau simpan PDF</button>
+      </div>
+    </div>
+    <div class="kertas" id="kertas"></div>
+  </main>
+</div>
+
+<dialog id="dialogCetak" aria-labelledby="tajukCetak">
+  <h2 id="tajukCetak">Apa yang mahu dicetak?</h2>
+  <button type="button" data-cetak="soalan">Soalan sahaja</button>
+  <button type="button" data-cetak="skema">Skema sahaja</button>
+  <button type="button" data-cetak="dua">Soalan dan skema</button>
+  <p>Untuk PDF, pilih “Save as PDF” dalam tetingkap cetakan.</p>
+  <button type="button" class="pautan" id="batal">Batal</button>
+</dialog>
+
+<script src="js/mate.js"></script>
+<script src="js/rumus-algebra.js"></script>
+<script src="js/aplikasi.js"></script>
+</body>
+</html>
